@@ -1,0 +1,63 @@
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{--gold:#f6cf6a;--gold2:#b8862b;--ink:#0e0718;--violet:#7b2ff7}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+[hidden]{display:none!important}
+.gold{background:linear-gradient(180deg,#fff3c4,var(--gold) 45%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#hud{position:fixed;inset:env(safe-area-inset-top) 0 auto;display:flex;gap:7px;padding:10px;align-items:flex-start;pointer-events:none}
+.pill{background:linear-gradient(160deg,rgba(45,18,78,.88),rgba(12,6,22,.88));border:1px solid rgba(246,207,106,.55);border-radius:14px;padding:5px 12px;font-weight:800;font-size:16px;box-shadow:0 0 12px rgba(123,47,247,.35)}
+.pill small{display:block;font-size:10px;color:var(--gold);font-weight:600}
+#pause{margin-inline-start:auto;pointer-events:auto;width:44px;height:44px}
+#powers{position:fixed;top:calc(70px + env(safe-area-inset-top));right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.pw{width:96px;font-size:13px;padding:3px 8px}
+.pw i{display:block;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--violet),var(--gold))}
+#toast{position:fixed;top:24%;width:100%;text-align:center;font-size:25px;font-weight:900;text-shadow:0 0 14px var(--violet),0 2px 4px #000;opacity:0;transition:opacity .3s,transform .3s;transform:scale(.8);pointer-events:none}
+#toast.on{opacity:1;transform:scale(1)}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));text-align:center;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+#menu{background:linear-gradient(rgba(14,7,24,.75),transparent 24%,transparent 58%,rgba(14,7,24,.94) 80%)}
+#logo{position:absolute;top:calc(20px + env(safe-area-inset-top));width:100%;line-height:1;direction:ltr}
+#logo b{display:block;font-size:min(15vw,66px);font-weight:900;letter-spacing:4px;filter:drop-shadow(0 0 14px rgba(123,47,247,.9))}
+#logo span{font-size:12px;letter-spacing:5px;color:#d9c6ff}
+.play{width:min(100%,300px);padding:15px;border-radius:18px;font-size:25px;font-weight:900;color:var(--ink);background:linear-gradient(180deg,#fff0b8,var(--gold) 50%,var(--gold2));box-shadow:0 5px 0 #6d4c12,0 0 26px rgba(246,207,106,.55);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 5px 0 #6d4c12,0 0 44px rgba(246,207,106,.9)}}
+.play:active,.btn:active{transform:translateY(3px)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,340px)}
+.btn{padding:10px 6px;border-radius:14px;font-weight:700;font-size:14px;border:1px solid rgba(246,207,106,.5);background:linear-gradient(160deg,#3a1666,#170a29)}
+#panel,#paused{justify-content:center;background:rgba(10,4,20,.82);backdrop-filter:blur(6px)}
+h2{font-size:30px;font-weight:900}
+#list{width:min(100%,360px);overflow-y:auto;max-height:62vh;touch-action:pan-y;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;padding:11px 14px;border-radius:14px;border:1px solid rgba(246,207,106,.28);background:linear-gradient(160deg,rgba(58,22,102,.8),rgba(23,10,41,.9));font-size:14px}
+.row small{display:block;color:#bda9e0;font-size:12px}
+.row .btn{white-space:nowrap}
+.bar{height:5px;border-radius:3px;background:#2a1747;margin-top:5px;width:170px}.bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+#over{background:linear-gradient(transparent 42%,rgba(10,4,20,.94) 66%);gap:7px}
+#final{font-size:52px;font-weight:900}
+#detail{line-height:1.9;color:#d9c6ff}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div class="pill"><small>النقاط</small><span id="score">0</span></div>
+  <div class="pill"><small>العملات</small><span id="coins">0</span></div>
+  <div class="pill"><small>المسافة</small><span id="dist">0</span></div>
+  <button class="pill" id="pause" aria-label="إيقاف">⏸</button>
+</div>
+<div id="powers"></div>
+<div id="toast"></div>
+<div class="screen" id="menu">
+  <div id="logo"><b class="gold">SUBWAY<br>AYHAM</b><span>RUN WITH AYHAM</span></div>
+  <div class="pill" style="border-radius:99px">🪙 <span id="wallet">0</span> &nbsp; 🏆 <span id="record">0</span></div>
+  <button class="play" id="start">▶ العب</button>
+  <div class="grid">
+    <button class="btn" data-p="shop">🛒 المتجر</button><button class="btn" data-p="missions">🎯 المهام</button><button class="btn" data-p="awards">🏅 الإنجازات</button>
+    <button class="btn" data-p="scores">🏆 النتائج</button><button class="btn" data-p="help">❔ التعليمات</button><button class="btn" data-p="settings">⚙️ الإعدادات</button>
+  </div>
+</div>
+<div class="screen" id="panel" hidden><h2 class="gold" id="ptitle"></h2><div id="list"></div><button class="btn" id="back" style="width:160px">رجوع</button></div>
+<div class="screen" id="paused" hidden><h2 class="gold">استراحة</h2><button class="play" id="resume">كمّل</button><button class="btn" id="quit" style="width:200px">القائمة</button></div>
+<div class="screen" id="over" hidden><h2 class="gold" id="otitle"></h2><div id="final" class="gold"></div><div id="detail"></div><button class="play" id="again">مرة ثانية</button><button class="btn" id="home" style="width:200px">القائمة</button></div>
+<script>

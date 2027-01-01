@@ -1,0 +1,35 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.ayham.subway"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.ayham.subway"
+        minSdk 24
+        targetSdk 35
+        versionCode 3
+        versionName "3.0"
+    }
+    // A personal sideload key, kept in the project so updates install over the old version.
+    // Do not use it to publish on Google Play.
+    signingConfigs {
+        release {
+            storeFile rootProject.file("signing/release.jks")
+            storePassword "ayham-sideload"
+            keyAlias "ayham"
+            keyPassword "ayham-sideload"
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}
